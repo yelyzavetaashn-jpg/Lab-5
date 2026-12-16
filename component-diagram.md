@@ -1,4 +1,3 @@
-
 # UML Component Diagram — Video Game Library
 
 ```mermaid
@@ -38,37 +37,35 @@ flowchart TB
         ILGR(["ILibraryGameRepository"])
         IDA(["IDataAccess"])
 
+        %% Надані інтерфейси
         API -->|"provides"| IAPI
-        IAPI -->|"requires"| UI
-
         LS -->|"provides"| ILS
-        ILS -->|"requires"| API
-
         US -->|"provides"| IUS
-        IUS -->|"requires"| API
-
         UR -->|"provides"| IUR
-        IGR -->|"requires"| LS
         GR -->|"provides"| IGR
-
         GER -->|"provides"| IGER
-        IGER -->|"requires"| LS
-
         LR -->|"provides"| ILR
-        ILR -->|"requires"| LS
-
         LGR -->|"provides"| ILGR
-        ILGR -->|"requires"| LS
-
-        UR -->|"provides"| IUR
-        IUR -->|"requires"| US
-
         DB -->|"provides"| IDA
-        IDA -->|"requires"| UR
-        IDA -->|"requires"| GR
-        IDA -->|"requires"| GER
-        IDA -->|"requires"| LR
-        IDA -->|"requires"| LGR
+
+        %% Необхідні інтерфейси
+        UI -->|"requires"| IAPI
+        API -->|"requires"| ILS
+        API -->|"requires"| IUS
+
+        LS -->|"requires"| IUR
+        LS -->|"requires"| IGR
+        LS -->|"requires"| IGER
+        LS -->|"requires"| ILR
+        LS -->|"requires"| ILGR
+
+        US -->|"requires"| IUR
+
+        UR -->|"requires"| IDA
+        GR -->|"requires"| IDA
+        GER -->|"requires"| IDA
+        LR -->|"requires"| IDA
+        LGR -->|"requires"| IDA
     end
 
     User -->|"взаємодіє"| UI
@@ -84,20 +81,30 @@ flowchart TB
 
 ## Пояснення інтерфейсів
 
-**Provided interfaces (надані):**
-- IGameLibraryAPI — API Controller.
-- ILibraryService — LibraryService.
-- IUserService — UserService.
-- IUserRepository — UserRepository.
-- IGameRepository — GameRepository.
-- IGenreRepository — GenreRepository.
-- ILibraryRepository — LibraryRepository.
-- ILibraryGameRepository — LibraryGameRepository.
-- IDataAccess — Database.
+### Provided interfaces (надані)
 
-**Required interfaces (необхідні):**
-- UI потребує IGameLibraryAPI.
-- API Controller потребує ILibraryService та IUserService.
-- LibraryService потребує інтерфейси репозиторіїв.
-- UserService потребує IUserRepository.
-- Репозиторії потребують IDataAccess для роботи з базою даних.
+- `IGameLibraryAPI` — надається компонентом API Controller.
+- `ILibraryService` — надається компонентом LibraryService.
+- `IUserService` — надається компонентом UserService.
+- `IUserRepository` — надається компонентом UserRepository.
+- `IGameRepository` — надається компонентом GameRepository.
+- `IGenreRepository` — надається компонентом GenreRepository.
+- `ILibraryRepository` — надається компонентом LibraryRepository.
+- `ILibraryGameRepository` — надається компонентом LibraryGameRepository.
+- `IDataAccess` — інтерфейс доступу до бази даних.
+
+### Required interfaces (необхідні)
+
+- UI потребує `IGameLibraryAPI` для надсилання запитів.
+- API Controller потребує `ILibraryService` та `IUserService` для обробки запитів.
+- LibraryService потребує інтерфейси репозиторіїв для перевірки користувача, гри та роботи з бібліотекою.
+- UserService потребує `IUserRepository` для отримання інформації про користувачів.
+- Репозиторії потребують `IDataAccess` для взаємодії з базою даних.
+
+## Межа системи
+
+До межі системи Video Game Library входять UI, Backend, Data Access та Database. Користувач є зовнішнім учасником і взаємодіє із системою через UI.
+
+## Зовнішні інтеграції
+
+У поточній моделі зовнішні інтеграції не передбачені, оскільки попередні вимоги не визначають взаємодію з платіжними сервісами, SMS, електронною поштою або сторонніми системами авторизації.
