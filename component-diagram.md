@@ -5,7 +5,7 @@
 flowchart TB
     User(["Користувач"])
 
-    subgraph SYSTEM["Межа системи — Video Game Library"]
+    subgraph SYSTEM["МЕЖА СИСТЕМИ — VIDEO GAME LIBRARY"]
         direction TB
 
         subgraph PRESENTATION["Рівень інтерфейсу"]
@@ -21,45 +21,83 @@ flowchart TB
         subgraph DATA["Рівень Data Access"]
             UR["«component» UserRepository"]
             GR["«component» GameRepository"]
+            GER["«component» GenreRepository"]
             LR["«component» LibraryRepository"]
             LGR["«component» LibraryGameRepository"]
         end
 
         DB[("«database» Video Game Library DB")]
 
-        UI -->|"required: IGameLibraryAPI"| API
+        IAPI(["IGameLibraryAPI"])
+        ILS(["ILibraryService"])
+        IUS(["IUserService"])
+        IUR(["IUserRepository"])
+        IGR(["IGameRepository"])
+        IGER(["IGenreRepository"])
+        ILR(["ILibraryRepository"])
+        ILGR(["ILibraryGameRepository"])
+        IDA(["IDataAccess"])
 
-        API -->|"required: ILibraryService"| LS
-        API -->|"required: IUserService"| US
+        API -->|"provides"| IAPI
+        IAPI -->|"requires"| UI
 
-        LS -->|"required: IUserRepository"| UR
-        LS -->|"required: IGameRepository"| GR
-        LS -->|"required: ILibraryRepository"| LR
-        LS -->|"required: ILibraryGameRepository"| LGR
+        LS -->|"provides"| ILS
+        ILS -->|"requires"| API
 
-        US -->|"required: IUserRepository"| UR
+        US -->|"provides"| IUS
+        IUS -->|"requires"| API
 
-        UR -->|"required: IDataAccess"| DB
-        GR -->|"required: IDataAccess"| DB
-        LR -->|"required: IDataAccess"| DB
-        LGR -->|"required: IDataAccess"| DB
+        UR -->|"provides"| IUR
+        IGR -->|"requires"| LS
+        GR -->|"provides"| IGR
+
+        GER -->|"provides"| IGER
+        IGER -->|"requires"| LS
+
+        LR -->|"provides"| ILR
+        ILR -->|"requires"| LS
+
+        LGR -->|"provides"| ILGR
+        ILGR -->|"requires"| LS
+
+        UR -->|"provides"| IUR
+        IUR -->|"requires"| US
+
+        DB -->|"provides"| IDA
+        IDA -->|"requires"| UR
+        IDA -->|"requires"| GR
+        IDA -->|"requires"| GER
+        IDA -->|"requires"| LR
+        IDA -->|"requires"| LGR
     end
 
-    User -->|"взаємодія"| UI
+    User -->|"взаємодіє"| UI
 
-    classDef component fill:#e8f1ff,stroke:#3973ac,color:#172b4d,stroke-width:1.5px;
-    classDef database fill:#fff0d9,stroke:#b7791f,color:#663c00,stroke-width:1.5px;
-    class UI,API,LS,US,UR,GR,LR,LGR component;
+    classDef component fill:#e8f1ff,stroke:#3973ac,color:#172b4d;
+    classDef interface fill:#e5f5e9,stroke:#39834a,color:#174d28;
+    classDef database fill:#fff0d9,stroke:#b7791f,color:#663c00;
+
+    class UI,API,LS,US,UR,GR,GER,LR,LGR component;
+    class IAPI,ILS,IUS,IUR,IGR,IGER,ILR,ILGR,IDA interface;
     class DB database;
 ```
 
 ## Пояснення інтерфейсів
 
-- **IGameLibraryAPI** — інтерфейс взаємодії UI з API Controller.
-- **ILibraryService** — інтерфейс операцій з особистою бібліотекою.
-- **IUserService** — інтерфейс роботи з користувачами.
-- **IUserRepository** — інтерфейс доступу до даних користувачів.
-- **IGameRepository** — інтерфейс доступу до каталогу ігор.
-- **ILibraryRepository** — інтерфейс доступу до бібліотек.
-- **ILibraryGameRepository** — інтерфейс роботи зі зв'язками бібліотек та ігор.
-- **IDataAccess** — інтерфейс взаємодії репозиторіїв із базою даних.
+**Provided interfaces (надані):**
+- IGameLibraryAPI — API Controller.
+- ILibraryService — LibraryService.
+- IUserService — UserService.
+- IUserRepository — UserRepository.
+- IGameRepository — GameRepository.
+- IGenreRepository — GenreRepository.
+- ILibraryRepository — LibraryRepository.
+- ILibraryGameRepository — LibraryGameRepository.
+- IDataAccess — Database.
+
+**Required interfaces (необхідні):**
+- UI потребує IGameLibraryAPI.
+- API Controller потребує ILibraryService та IUserService.
+- LibraryService потребує інтерфейси репозиторіїв.
+- UserService потребує IUserRepository.
+- Репозиторії потребують IDataAccess для роботи з базою даних.
