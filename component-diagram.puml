@@ -42,12 +42,12 @@ rectangle "VIDEO GAME LIBRARY\nМЕЖА СИСТЕМИ" as SYSTEM {
 
     database "4. DATABASE\nVideo Game Library DB" as DB
 
-    interface "IGameLibraryAPI" as IAPI
+    ' Інтерфейс Backend
+    () "IGameLibraryAPI" as IAPI
 
-    ' Інтерфейс взаємодії з UI
     BACKEND - IAPI
-    UI ..> IAPI : HTTP
-    IAPI - HTTP_IN
+    UI ..> IAPI : requires
+    IAPI -- HTTP_IN : HTTP
 
     ' Передавання запитів до сервісів
     HTTP_IN --> LS : UC5
