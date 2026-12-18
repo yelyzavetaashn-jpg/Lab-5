@@ -1,61 +1,69 @@
 
 @startuml
 top to bottom direction
+
 skinparam componentStyle uml2
 skinparam packageStyle rectangle
 skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 65
 skinparam defaultTextAlignment center
 
-rectangle "VIDEO GAME LIBRARY\nМежа системи" as SYSTEM {
+rectangle "VIDEO GAME LIBRARY\nМЕЖА СИСТЕМИ" as SYSTEM {
 
-    package "1. Presentation" {
+    package "1. PRESENTATION" {
         component "UI" as UI
     }
 
-    package "2. Backend" {
+    component "2. BACKEND" as BACKEND {
+        portin "HTTP in" as HTTP_IN
 
-        component "Backend" as BACKEND {
-            portin "HTTP in" as HTTP_IN
-            portout "SQL out" as SQL_OUT
+        component "LibraryService" as LS
+        component "CatalogService" as CS
 
-            component "LibraryService" as LS
-            component "CatalogService" as CS
-        }
+        LS -[hidden]right- CS
     }
 
-    package "3. Data Access" {
+    component "3. DATA ACCESS" as DATA {
         component "UserRepository" as UR
         component "LibraryRepository" as LR
         component "GameRepository" as GR
         component "LibraryGameRepository" as LGR
         component "GenreRepository" as GER
+
+        portout "SQL out" as SQL_OUT
+
+        UR -[hidden]right- LR
+        LR -[hidden]right- GR
+        GR -[hidden]right- LGR
+        LGR -[hidden]right- GER
     }
 
-    package "4. Database" {
-        database "Video Game Library DB" as DB
-    }
+    database "4. DATABASE\nVideo Game Library DB" as DB
 
     interface "IGameLibraryAPI" as IAPI
 
-    ' HTTP interface
-    HTTP_IN -- IAPI
+    ' Інтерфейс взаємодії з UI
+    BACKEND - IAPI
     UI ..> IAPI : HTTP
+    IAPI - HTTP_IN
 
-    ' Backend request routing
+    ' Передавання запитів до сервісів
     HTTP_IN --> LS : UC5
     HTTP_IN --> CS : UC1, UC2, UC3, UC8
 
-    ' LibraryService dependencies
+    ' Залежності LibraryService
     LS ..> UR : findUser()
     LS ..> LR : findLibrary()
     LS ..> GR : findGame()
     LS ..> LGR : check / add game
 
-    ' CatalogService dependencies
+    ' Залежності CatalogService
     CS ..> GR : catalog / search
     CS ..> GER : filter by genre
 
-    ' SQL connection
+    ' Доступ репозиторіїв до БД
     UR --> SQL_OUT
     LR --> SQL_OUT
     GR --> SQL_OUT
@@ -63,6 +71,11 @@ rectangle "VIDEO GAME LIBRARY\nМежа системи" as SYSTEM {
     GER --> SQL_OUT
 
     SQL_OUT --> DB : SQL
+
+    ' Фіксація вертикального розташування рівнів
+    UI -[hidden]down- BACKEND
+    BACKEND -[hidden]down- DATA
+    DATA -[hidden]down- DB
 }
 
 actor "Користувач" as USER
